@@ -1,15 +1,15 @@
 // SPDX-License-Identifier: MIT
 
-//! Markup that escapes by construction.
+//! The type [`Html`], which escapes everything that is added to it.
 
-/// HTML markup under construction.
+/// A piece of HTML that you are building.
 ///
-/// The only ways in are escaped text, elements whose names are fixed in the
-/// source, escaped attribute values, and [`Html::trusted`] for markup the
-/// program vouches for. So text from a request cannot become markup.
+/// Text and attribute values are escaped when you add them, and the names of
+/// elements must be written in your source code. So text from a request can
+/// never become HTML. The only exception is [`Html::trusted`].
 ///
-/// Browsers do not read what is inside `script` and `style` as text, so
-/// escaping does not make it safe. Put nothing from a request in those two.
+/// Browsers do not treat the inside of `script` and `style` as normal text, so
+/// escaping does not help there. Never put anything from a request in them.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Html {
     out: String,
@@ -30,14 +30,15 @@ impl Html {
         Html { out: String::new() }
     }
 
-    /// Empty markup with room for `bytes`, so a page of known size renders
-    /// without growing its buffer.
+    /// An empty piece of HTML with memory reserved for `bytes`. This is faster
+    /// if you know roughly how large the page will be.
     pub fn with_capacity(bytes: usize) -> Html {
         Html { out: String::with_capacity(bytes) }
     }
 
-    /// Markup the program vouches for, sent as written. Never pass it text
-    /// that came from a request, a database, or another service.
+    /// Add HTML without escaping it. Use this only for HTML that you wrote
+    /// yourself, such as an icon. Never pass it text that came from a request,
+    /// a database, or another service.
     pub fn trusted(markup: &str) -> Html {
         Html { out: String::from(markup) }
     }
