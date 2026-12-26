@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/brand/banner.jpg" width="100%" alt="rattle-html: HTML, escaped as you build it. Raw markup takes a named call. The picture is of Rainbowfall, a green rattlesnake by a waterfall with a rainbow.">
+</p>
+
 <h1 align="center">rattle-html</h1>
 
 <p align="center">
@@ -121,5 +125,7 @@ Rattle has no package registry, so an app names the folder of each library it us
 This library is one of many small ones, each with one job, so that an app carries only what it uses. It is built on Rattle's standard library only. [rattle-framework](https://github.com/jtrefry/rattle-framework) has [the goals](https://github.com/jtrefry/rattle-framework/blob/main/docs/goals.md), and [how the libraries fit together](https://github.com/jtrefry/rattle-framework/blob/main/docs/dependencies.md).
 
 To work on this library, start with [AGENTS.md](AGENTS.md), and test with `bazel test //...` on x86-64 Linux.
+
+The snake at the top is Rainbowfall. It was drawn with the tools of [Rattle Trail](https://github.com/jtrefry/rattle-trail), and is not in the game yet.
 
 MIT License. See [LICENSE](LICENSE). An independent project, not affiliated with Anthropic.
