@@ -1,11 +1,11 @@
 <p align="center">
-  <img src="docs/brand/banner.jpg" width="100%" alt="rattle-html: HTML, escaped as you build it. Raw markup takes a named call. The picture is of Rainbowfall, a green rattlesnake by a waterfall with a rainbow.">
+  <img src="docs/brand/banner.jpg" width="100%" alt="rattle-html: HTML for pages and emails. Every value is escaped. The picture is of Rainbowfall, a green rattlesnake by a waterfall with a rainbow.">
 </p>
 
 <h1 align="center">rattle-html</h1>
 
 <p align="center">
-  <b>HTML for <a href="https://github.com/anthropics/rattle">Rattle</a> that is escaped as you build it.</b>
+  <b>Build HTML in <a href="https://github.com/anthropics/rattle">Rattle</a>. Every value is escaped for you.</b>
 </p>
 
 <p align="center">
