@@ -2,7 +2,9 @@
 
 - **Before you change anything, read the [framework goals](https://github.com/jtrefry/rattle-framework/blob/main/docs/goals.md) and [how the libraries fit together](https://github.com/jtrefry/rattle-framework/blob/main/docs/dependencies.md).** If a change works against them, stop and raise it.
 - Follow the [rules for every library](https://github.com/jtrefry/rattle-framework/blob/main/AGENTS.md).
-- This library is planned. Its place in the order of work, and its design, are in [the plan](https://github.com/jtrefry/rattle-framework/blob/main/docs/plan.md).
 - Its one job: markup that is escaped by construction. Anything else belongs in another library.
 - It may be built on Rattle's standard library only, and nothing else.
-- When the first code lands, update `README.md`, and [the features](https://github.com/jtrefry/rattle-framework/blob/main/docs/features.md) in `rattle-framework`.
+- Text from a request must never become markup, a script, or a link that runs one. Every new way in needs a test that tries.
+- It knows nothing of requests or responses, so an email can use it. `rattle-web` sends it as a page.
+- `README.md` shows `examples/greeting.rt`. CI fails if they differ.
+- A change is done when `bazel test //...` passes on Linux.
