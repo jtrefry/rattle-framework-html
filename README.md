@@ -16,14 +16,24 @@
 </p>
 
 <p align="center">
-  <a href="#an-example">Example</a> · <a href="#what-is-in-it">What is in it</a> · <a href="#what-it-keeps-out">What it keeps out</a> · <a href="#use-it-in-your-app">Use it</a> · <a href="https://github.com/jtrefry/rattle-framework">The whole family</a>
+  <a href="#the-design">The design</a> · <a href="#an-example">Example</a> · <a href="#what-is-included">What is included</a> · <a href="#add-it-to-your-app">Add it to your app</a> · <a href="https://github.com/jtrefry/rattle-framework">All libraries</a>
 </p>
 
-Text becomes markup in one place, and it is always escaped there. So a name such as `<script>` shows up on the page as text, and nobody has to remember to make it safe.
+## The design
 
-**Building an app?** Start one level up, where more is done for you: [rattle-web](https://github.com/jtrefry/rattle-web) for websites and web apps, or [rattle-tiny-api](https://github.com/jtrefry/rattle-tiny-api) for JSON APIs. They are frameworks for building with AI, where the compiler checks the work, and this library is one of their parts. Use it directly for something of your own, such as an email.
+You build a page by calling functions such as `element` and `text`. The library writes the HTML, and escapes every piece of text and every attribute value as it goes in.
+
+**Building an app?** Start with a framework: [rattle-web](https://github.com/jtrefry/rattle-web) for websites, or [rattle-tiny-api](https://github.com/jtrefry/rattle-tiny-api) for JSON APIs. This library is one of the parts they are built from, and you can also use it on its own.
+
+## Why it is built this way
+
+If a visitor can put their own HTML into your page, they can run scripts as your other users. This is called cross-site scripting, and it is one of the most common security bugs on the web. It usually happens because someone forgot to escape one value.
+
+Here there is nothing to remember, because text is always escaped. HTML has a library of its own so that other code can use it too. For example, [rattle-email](https://github.com/jtrefry/rattle-email) uses it for the body of an email.
 
 ## An example
+
+This program greets two guests. The second one tries to add a script to the page.
 
 ```rust
 #![dialect(Rust)]
@@ -58,7 +68,7 @@ fn main() {
 }
 ```
 
-It prints this, on one line:
+It prints the following, all on one line. It is split up here to make it easier to read:
 
 ```html
 <!DOCTYPE html>
@@ -71,38 +81,41 @@ It prints this, on one line:
 </html>
 ```
 
-The second guest tried to put a script on the page twice, and got text and a dead link. CI builds this program on every change, and the compiler proves that it cannot panic.
+The script became harmless text, and the unsafe link became `about:invalid`. CI builds this program on every change, and the compiler proves that it cannot panic.
 
-## What is in it
+## What is included
 
-| Part | What for |
+| Name | What it does |
 |---|---|
-| `element`, `element_text`, `void` | An element with a body, with text, or with neither, such as `<br>`. Its end tag cannot be forgotten |
-| `text`, `number` | Text and numbers |
-| `append` | One piece of a page inside another |
-| `doctype` | The first line of a page |
-| `Html::trusted` | Markup that you vouch for, such as an icon of your own. Search for this name to see every place that does it |
-| `as_str`, `into_string`, `len`, `is_empty` | The result |
-| `escape_text`, `escape_attribute` | The escaping alone |
+| `element`, `element_text` | Adds an element that contains other elements, or one that contains only text. The closing tag is added for you |
+| `void` | Adds an element that has no content, such as `<br>` |
+| `text`, `number` | Adds text or a number |
+| `append` | Adds a piece of HTML that you built earlier |
+| `doctype` | Adds the first line of a page |
+| `Html::trusted` | Adds HTML **without escaping it**. Use it only for HTML that you wrote yourself, such as an icon |
+| `as_str`, `into_string`, `len`, `is_empty` | Reads the result |
+| `escape_text`, `escape_attribute` | Escapes one value, without building HTML |
 
-## What it keeps out
+## What it protects you from
 
-- **Text never becomes markup.** `<`, `>`, `&` and both quotes are escaped, in text and in attributes.
-- **Names of elements and attributes are fixed in the source.** They cannot come from a request.
-- **Links go only to safe places.** `javascript:`, `data:` and any scheme but `http`, `https` and `mailto` become `about:invalid`.
-- **No script in attributes.** `onclick` and its like are left out, and so is `srcdoc`, which holds a whole page.
+- **Injected HTML.** The characters `<`, `>`, `&` and both kinds of quotes are escaped in text and in attributes.
+- **Injected element and attribute names.** These must be written in your source code. They cannot come from a request.
+- **Unsafe links.** Only `http`, `https`, `mailto` and links within your site are allowed. Anything else, such as `javascript:`, becomes `about:invalid`.
+- **Scripts in attributes.** `onclick` and similar attributes are left out, and so is `srcdoc`.
 
-**It does not make `script` and `style` safe.** Browsers do not read what is inside those two as text. Put nothing from a request there.
+**It cannot protect the inside of `script` and `style` elements.** Browsers do not treat what is in those as normal text, so escaping does not help. Never put anything from a request in them.
 
-## Use it in your app
+## Add it to your app
 
-In an app that [rattle-framework](https://github.com/jtrefry/rattle-framework/blob/main/docs/start.md) started, this is all:
+If you created your app with [rattle-framework](https://github.com/jtrefry/rattle-framework/blob/main/docs/start.md), run this in the app's folder:
 
 ```sh
 python3 libs/rattle-framework/scripts/app.py add html
 ```
 
-In any other, add this to `MODULE.bazel`, and `@rattle_html//:html` to the `deps` in `BUILD.bazel`:
+It also adds any other libraries that this one needs.
+
+If you set up your app by hand, add this to `MODULE.bazel`, and add `@rattle_html//:html` to the `deps` in `BUILD.bazel`:
 
 ```
 bazel_dep(name = "rattle_html")
@@ -112,25 +125,25 @@ local_path_override(
 )
 ```
 
-Rattle has no package registry, so an app names the folder of each library it uses.
+Rattle does not have a package registry yet, so your app has to list the folder of every library it uses.
 
-## See the family in a live game
+## See it in a real game
 
 [![A hiker on a forest path at a coiled golden rattlesnake, with a red ring that shows how far it can bite.](https://raw.githubusercontent.com/jtrefry/rattle-trail/main/docs/images/trail.jpg)](https://rattletrail.com)
 
 **[Play Rattle Trail now](https://rattletrail.com)**, free in your browser. It is a multiplayer 3D game, and the showcase for the whole family. Its pages are built with this `Html` type. The [game's code](https://github.com/jtrefry/rattle-trail) is open too.
 
-## Read this before you ship
+## Before you use it in production
 
-- **Rattle is a research preview.** Anthropic says it is not security audited and should not be used in production. The same goes for this library.
-- **What is proved:** memory safety, and that no function here can panic, whatever it is given. The escaping is tested, not proved. Rattle's [threat model](https://github.com/anthropics/rattle/blob/main/rattle/docs/THREAT_MODEL.md) says what its proofs rest on.
-- **Running out of memory** still ends the process.
+- **Rattle is a research preview.** Anthropic says that it has not been security audited and should not be used in production. The same is true of this library.
+- **Know what the proof covers.** The compiler proves that this library is memory safe and can never panic. It does not prove that the library does the right thing. We use tests for that. [Rattle's threat model](https://github.com/anthropics/rattle/blob/main/rattle/docs/THREAT_MODEL.md) explains what the proofs assume.
+- **Running out of memory** still stops the program.
 
-## The family
+## More
 
-This library is one of many small ones, each with one job, so that an app carries only what it uses. It is built on Rattle's standard library only. [rattle-framework](https://github.com/jtrefry/rattle-framework) has [the goals](https://github.com/jtrefry/rattle-framework/blob/main/docs/goals.md), and [how the libraries fit together](https://github.com/jtrefry/rattle-framework/blob/main/docs/dependencies.md).
+This is one of the small libraries that make up [rattle-framework](https://github.com/jtrefry/rattle-framework). Its documentation explains [the goals](https://github.com/jtrefry/rattle-framework/blob/main/docs/goals.md), [how the libraries fit together](https://github.com/jtrefry/rattle-framework/blob/main/docs/dependencies.md), and [every feature you can use today](https://github.com/jtrefry/rattle-framework/blob/main/docs/features.md).
 
-To work on this library, start with [AGENTS.md](AGENTS.md), and test with `bazel test //...` on x86-64 Linux.
+To work on this library, start with [AGENTS.md](AGENTS.md). Run the tests with `bazel test //...` on x86-64 Linux.
 
 The snake at the top is Rainbowfall. It was drawn with the tools of [Rattle Trail](https://github.com/jtrefry/rattle-trail), and is not in the game yet.
 
