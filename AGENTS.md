@@ -5,6 +5,6 @@
 - Its one job: markup that is escaped by construction. Anything else belongs in another library.
 - It may be built on Rattle's standard library only, and nothing else.
 - Text from a request must never become markup, a script, or a link that runs one. Every new way in needs a test that tries.
-- It knows nothing of requests or responses, so an email can use it. `rattle-web` sends it as a page.
+- It knows nothing of requests or responses, so an email can use it. `rattle-framework-web` sends it as a page.
 - `README.md` shows `examples/greeting.rt`. CI fails if they differ.
 - A change is done when `bazel test //...` passes on Linux.

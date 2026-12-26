@@ -1,15 +1,15 @@
 <p align="center">
-  <img src="docs/brand/banner.jpg" width="100%" alt="rattle-html: HTML for pages and emails. Every value is escaped. The picture is of Rainbowfall, a green rattlesnake by a waterfall with a rainbow.">
+  <img src="docs/brand/banner.jpg" width="100%" alt="rattle-framework-html: HTML for pages and emails. Every value is escaped. The picture is of Rainbowfall, a green rattlesnake by a waterfall with a rainbow.">
 </p>
 
-<h1 align="center">rattle-html</h1>
+<h1 align="center">rattle-framework-html</h1>
 
 <p align="center">
   <b>Build HTML in <a href="https://github.com/anthropics/rattle">Rattle</a>. Every value is escaped for you.</b>
 </p>
 
 <p align="center">
-  <a href="https://github.com/jtrefry/rattle-html/actions/workflows/test.yml"><img src="https://github.com/jtrefry/rattle-html/actions/workflows/test.yml/badge.svg?branch=main" alt="Tests"></a>
+  <a href="https://github.com/jtrefry/rattle-framework-html/actions/workflows/test.yml"><img src="https://github.com/jtrefry/rattle-framework-html/actions/workflows/test.yml/badge.svg?branch=main" alt="Tests"></a>
   <img src="https://img.shields.io/badge/never_panics-proved-12a071" alt="Never panics: proved">
   <img src="https://img.shields.io/badge/status-research_preview-orange" alt="Status: research preview">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="License: MIT"></a>
@@ -23,13 +23,13 @@
 
 You build a page by calling functions such as `element` and `text`. The library writes the HTML, and escapes every piece of text and every attribute value as it goes in.
 
-**Building an app?** Start with a framework: [rattle-web](https://github.com/jtrefry/rattle-web) for websites, or [rattle-tiny-api](https://github.com/jtrefry/rattle-tiny-api) for JSON APIs. This library is one of the parts they are built from, and you can also use it on its own.
+**Building an app?** Start with a framework: [rattle-framework-web](https://github.com/jtrefry/rattle-framework-web) for websites, or [rattle-framework-api](https://github.com/jtrefry/rattle-framework-api) for JSON APIs. This library is one of the parts they are built from, and you can also use it on its own.
 
 ## Why it is built this way
 
 If a visitor can put their own HTML into your page, they can run scripts as your other users. This is called cross-site scripting, and it is one of the most common security bugs on the web. It usually happens because someone forgot to escape one value.
 
-Here there is nothing to remember, because text is always escaped. HTML has a library of its own so that other code can use it too. For example, [rattle-email](https://github.com/jtrefry/rattle-email) uses it for the body of an email.
+Here there is nothing to remember, because text is always escaped. HTML has a library of its own so that other code can use it too. For example, [rattle-framework-email](https://github.com/jtrefry/rattle-framework-email) uses it for the body of an email.
 
 ## An example
 
@@ -121,7 +121,7 @@ If you set up your app by hand, add this to `MODULE.bazel`, and add `@rattle_fra
 bazel_dep(name = "rattle_framework_html")
 local_path_override(
     module_name = "rattle_framework_html",
-    path = "../rattle-html",
+    path = "../rattle-framework-html",
 )
 ```
 
