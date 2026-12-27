@@ -359,4 +359,35 @@ mod tests {
         page.text(&long);
         assert_eq!(page.as_str(), long);
     }
+
+    #[test]
+    fn every_attribute_that_takes_a_url_is_checked() {
+        for name in ["href", "xlink:href", "src", "action", "formaction", "poster", "cite", "data", "srcset", "HREF", "FormAction"] {
+            let mut page = Html::new();
+            page.element("x", &[(name, "javascript:alert(1)")], |_| {});
+            assert_eq!(page.as_str(), format!("<x {name}=\"about:invalid\"></x>"));
+        }
+    }
+
+    #[test]
+    fn a_scheme_is_read_as_a_browser_reads_it() {
+        // Browsers leave these characters out, so a good address stays good.
+        for good in [" https://x.test/", "\u{1}\u{1f} https://x.test/", "ht\ttps://x.test/", "ht\r\ntps://x.test/"] {
+            assert!(is_safe_url(good), "{good:?}");
+        }
+        for bad in ["java\nscript:x", "java\rscript:x", "\u{0}javascript:x", "javascript\u{0}:x", "https\u{a0}:x"] {
+            assert!(!is_safe_url(bad), "{bad:?}");
+        }
+    }
+
+    #[test]
+    fn no_void_element_is_closed() {
+        for name in ["area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr", "BR"] {
+            let mut page = Html::new();
+            page.element(name, &[], |inner| {
+                inner.text("ignored");
+            });
+            assert_eq!(page.as_str(), format!("<{name}>"));
+        }
+    }
 }
