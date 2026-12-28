@@ -125,7 +125,7 @@ local_path_override(
 )
 ```
 
-Rattle does not have a package registry yet, so your app has to list the folder of every library it uses.
+For the shared registry and clone instructions, see [docs/start.md](https://github.com/jtrefry/rattle-framework/blob/main/docs/start.md).
 
 ## See it in a real game
 
