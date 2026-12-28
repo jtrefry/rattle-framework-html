@@ -23,7 +23,7 @@
 
 You build a page by calling functions such as `element` and `text`. The library writes the HTML, and escapes every piece of text and every attribute value as it goes in.
 
-**Building an app?** Start with a framework: [rattle-framework-web](https://github.com/jtrefry/rattle-framework-web) for websites, or [rattle-framework-api](https://github.com/jtrefry/rattle-framework-api) for JSON APIs. This library is one of the parts they are built from, and you can also use it on its own.
+**Building an app?** Start with a framework: [rattle-framework-web](https://github.com/jtrefry/rattle-framework-web) for websites, or [rattle-framework-api](https://github.com/jtrefry/rattle-framework-api) for JSON APIs. [rattle-framework-web](https://github.com/jtrefry/rattle-framework-web) uses this library, and you can also use it on its own.
 
 ## Why it is built this way
 
