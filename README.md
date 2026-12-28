@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <a href="#the-design">The design</a> · <a href="#an-example">Example</a> · <a href="#what-is-included">What is included</a> · <a href="#add-it-to-your-app">Add it to your app</a> · <a href="https://github.com/jtrefry/rattle-framework">All libraries</a>
+  <a href="#the-design">The design</a> · <a href="#an-example">Example</a> · <a href="#what-is-included">What is included</a> · <a href="#how-do-i-add-this-library-to-my-app">How do I add this library to my app?</a> · <a href="https://github.com/jtrefry/rattle-framework">All libraries</a>
 </p>
 
 ## The design
@@ -105,17 +105,17 @@ The script became harmless text, and the unsafe link became `about:invalid`. CI 
 
 **It cannot protect the inside of `script` and `style` elements.** Browsers do not treat what is in those as normal text, so escaping does not help. Never put anything from a request in them.
 
-## Add it to your app
+## How do I add this library to my app?
 
-If you created your app with [rattle-framework](https://github.com/jtrefry/rattle-framework/blob/main/docs/start.md), run this in the app's folder:
+If you created your app with [rattle-framework](https://github.com/jtrefry/rattle-framework/blob/main/docs/start.md), you can add this library with the same script that created the app. Run this command in the app's folder:
 
 ```sh
 python3 libs/rattle-framework/scripts/app.py add html
 ```
 
-It also adds any other libraries that this one needs.
+The script also adds any other libraries that this one needs.
 
-If you set up your app by hand, add this to `MODULE.bazel`, and add `@rattle_framework_html//:html` to the `deps` in `BUILD.bazel`:
+If you set up your app by hand, clone this library and tell Bazel to use that folder. The module name is `rattle_framework_html`. Add the following to `MODULE.bazel`, and add `@rattle_framework_html//:html` to the `deps` in `BUILD.bazel`:
 
 ```
 bazel_dep(name = "rattle_framework_html")
@@ -125,7 +125,7 @@ local_path_override(
 )
 ```
 
-For the shared registry and clone instructions, see [docs/start.md](https://github.com/jtrefry/rattle-framework/blob/main/docs/start.md).
+[Start an app](https://github.com/jtrefry/rattle-framework/blob/main/docs/start.md) has the shared instructions for adding a library by cloning it, and for using the unofficial community registry.
 
 ## See it in a real game
 
