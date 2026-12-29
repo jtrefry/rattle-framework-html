@@ -6,5 +6,6 @@
 - It may be built on Rattle's standard library only, and nothing else.
 - Text from a request must never become markup, a script, or a link that runs one. Every new way in needs a test that tries.
 - It knows nothing of requests or responses, so an email can use it. `rattle-framework-web` sends it as a page.
+- **Escaping is proved.** What `text`, `escape_text` and `escape_attribute` write is `specs.escaped` of the text. A new function that writes text uses one of them, and its contract says the same.
 - `README.md` shows `examples/greeting.rt`. CI fails if they differ.
 - A change is done when `bazel test //...` passes on Linux.

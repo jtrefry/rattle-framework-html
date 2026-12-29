@@ -26,20 +26,26 @@ const VOID_ELEMENTS: [&str; 13] = [
 
 impl Html {
     /// Empty markup.
-    pub fn new() -> Html {
+    pub fn new() -> Html
+        ensures { result.out ≡ [] }
+    {
         Html { out: String::new() }
     }
 
     /// An empty piece of HTML with memory reserved for `bytes`. This is faster
     /// if you know roughly how large the page will be.
-    pub fn with_capacity(bytes: usize) -> Html {
+    pub fn with_capacity(bytes: usize) -> Html
+        ensures { result.out ≡ [] }
+    {
         Html { out: String::with_capacity(bytes) }
     }
 
     /// Add HTML without escaping it. Use this only for HTML that you wrote
     /// yourself, such as an icon. Never pass it text that came from a request,
     /// a database, or another service.
-    pub fn trusted(markup: &str) -> Html {
+    pub fn trusted(markup: &str) -> Html
+        ensures { result.out ≡ markup.now }
+    {
         Html { out: String::from(markup) }
     }
 
@@ -50,7 +56,9 @@ impl Html {
     }
 
     /// Add `text`, escaped.
-    pub fn text(&mut self, text: &str) -> &mut Html {
+    pub fn text(&mut self, text: &str) -> &mut Html
+        ensures { (result.old.out ≡ self.old.out ++ specs.escaped text.now) × (self.new ≡ result.new) }
+    {
         escape_text_into(text, &mut self.out);
         self
     }
@@ -62,7 +70,9 @@ impl Html {
     }
 
     /// Add other markup, such as a component rendered on its own.
-    pub fn append(&mut self, other: &Html) -> &mut Html {
+    pub fn append(&mut self, other: &Html) -> &mut Html
+        ensures { (result.old.out ≡ self.old.out ++ other.now.out) × (self.new ≡ result.new) }
+    {
         self.out.push_str(&other.out);
         self
     }
@@ -119,22 +129,30 @@ impl Html {
     }
 
     /// The markup.
-    pub fn as_str(&self) -> &str {
+    pub fn as_str(&self) -> &str
+        ensures { result.now ≡ self.now.out }
+    {
         &self.out
     }
 
     /// Byte length of the markup.
-    pub fn len(&self) -> usize {
+    pub fn len(&self) -> usize
+        ensures { result ≡ length self.now.out }
+    {
         self.out.len()
     }
 
     /// Whether nothing has been added.
-    pub fn is_empty(&self) -> bool {
+    pub fn is_empty(&self) -> bool
+        ensures { result ≡ true ↔ self.now.out ≡ [] }
+    {
         self.out.is_empty()
     }
 
     /// The markup, as owned text.
-    pub fn into_string(self) -> String {
+    pub fn into_string(self) -> String
+        ensures { result ≡ self.out }
+    {
         self.out
     }
 }
@@ -178,30 +196,40 @@ fn is_safe_url(value: &str) -> bool {
 }
 
 /// `text` escaped for an element's content.
-pub fn escape_text(text: &str) -> String {
+pub fn escape_text(text: &str) -> String
+    ensures { result ≡ specs.escaped text.now }
+{
     let mut out = String::with_capacity(text.len());
     escape_text_into(text, &mut out);
     out
 }
 
 /// `value` escaped for a double-quoted attribute value.
-pub fn escape_attribute(value: &str) -> String {
+pub fn escape_attribute(value: &str) -> String
+    ensures { result ≡ specs.escaped value.now }
+{
     let mut out = String::with_capacity(value.len());
     escape_attribute_into(value, &mut out);
     out
 }
 
-fn escape_text_into(text: &str, out: &mut String) {
+fn escape_text_into(text: &str, out: &mut String)
+    ensures { out.new ≡ out.old ++ specs.escaped text.now }
+{
     escape_into(text, out);
 }
 
-fn escape_attribute_into(value: &str, out: &mut String) {
+fn escape_attribute_into(value: &str, out: &mut String)
+    ensures { out.new ≡ out.old ++ specs.escaped value.now }
+{
     escape_into(value, out);
 }
 
 /// Escape `&`, `<`, `>`, `"`, and `'`, which is safe in both contexts. Runs
 /// of plain text are copied whole.
-fn escape_into(text: &str, out: &mut String) {
+fn escape_into(text: &str, out: &mut String)
+    ensures { out.new ≡ out.old ++ specs.escaped text.now }
+{
     let bytes = text.as_bytes();
     let mut copied = 0;
     for (index, byte) in bytes.iter().enumerate() {

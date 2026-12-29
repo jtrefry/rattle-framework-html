@@ -22,7 +22,10 @@ rattle_test(
 # The program in README.md.
 rattle_binary(
     name = "greeting",
+    # What an app has: the files in proofs/ and specs/ are about this library.
+    proofs = ["//examples/common:proofs/Lib.antt"],
     root = "examples/greeting.rt",
+    specs = [],
     srcs = ["examples/greeting.rt"],
     deps = [
         ":html",
