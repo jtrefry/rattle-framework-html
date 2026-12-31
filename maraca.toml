@@ -1,0 +1,20 @@
+# SPDX-License-Identifier: MIT
+
+[package]
+name = "rattle_framework_html"
+crate_name = "html"
+version = "0.4.0"
+edition = "2026"
+kind = "lib"
+description = "Formally verified Rattle HTML builder and escaping library (mirror of jtrefry/rattle-framework-html)."
+license = "MIT"
+repository = "https://github.com/jtrefry/rattle-framework-html"
+keywords = ["rattle", "html", "escaping", "builder", "verified"]
+const_eval = true
+unproved_tests = ["html-tests"]
+
+[toolchain]
+rattle = "0.1.0"
+require_proved = true
+
+[dependencies]
