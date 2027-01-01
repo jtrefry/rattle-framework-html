@@ -46,6 +46,7 @@ impl Html {
     /// Add HTML without escaping it. Use this only for HTML that you wrote
     /// yourself, such as an icon. Never pass it text that came from a request,
     /// a database, or another service.
+    #[total]
     pub fn trusted(markup: &str) -> Html
         ensures { result.out ≡ markup.now }
     {
@@ -153,6 +154,7 @@ impl Html {
     }
 
     /// The markup.
+    #[total]
     pub fn as_str(&self) -> &str
         ensures { result.now ≡ self.now.out }
     {
@@ -174,6 +176,7 @@ impl Html {
     }
 
     /// The markup, as owned text.
+    #[total]
     pub fn into_string(self) -> String
         ensures { result ≡ self.out }
     {
@@ -257,6 +260,7 @@ fn is_safe_url(value: &str) -> bool
 }
 
 /// `text` escaped for an element's content.
+#[total]
 pub fn escape_text(text: &str) -> String
     ensures { result ≡ specs.escaped text.now }
 {
@@ -266,6 +270,7 @@ pub fn escape_text(text: &str) -> String
 }
 
 /// `value` escaped for a double-quoted attribute value.
+#[total]
 pub fn escape_attribute(value: &str) -> String
     ensures { result ≡ specs.escaped value.now }
 {
