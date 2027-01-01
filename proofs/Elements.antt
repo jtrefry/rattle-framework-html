@@ -1,0 +1,42 @@
+-- SPDX-License-Identifier: MIT
+
+from RattleGenerated.Prelude use ThisTarget
+mod Elements {𝓁} ⦃this_target : ThisTarget⦄ where
+use Rattle.html.crate.needs {𝓁} as needs
+from Rattle.html.crate.proofs.Names use same_is
+from std.List use append-nil, append_assoc
+from std.Path use ◌≡◌
+
+pub html-impl-Html-element_text-returns-then-is_void : needs.html-impl-Html-element_text-returns-then-is_void-goal
+html-impl-Html-element_text-returns-then-is_void k = grind (append_assoc, append-nil)
+
+pub html-impl-Html-element_text-returns : needs.html-impl-Html-element_text-returns-goal
+html-impl-Html-element_text-returns k = grind (append_assoc, append-nil)
+
+pub html-impl-Html-open-loop-attribute-init : needs.html-impl-Html-open-loop-attribute-init-goal
+html-impl-Html-open-loop-attribute-init k = grind (append_assoc)
+
+pub html-impl-Html-open-loop-attribute-preserved : needs.html-impl-Html-open-loop-attribute-preserved-goal
+html-impl-Html-open-loop-attribute-preserved k = grind (append_assoc)
+
+pub html-impl-Html-open-returns : needs.html-impl-Html-open-returns-goal
+html-impl-Html-open-returns k = grind (append_assoc, append-nil)
+
+pub html-impl-Html-close-returns : needs.html-impl-Html-close-returns-goal
+html-impl-Html-close-returns k = grind (append_assoc, append-nil)
+
+pub html-attribute_into-returns-then-runs_its_value : needs.html-attribute_into-returns-then-runs_its_value-goal
+html-attribute_into-returns-then-runs_its_value k = grind (append_assoc, append-nil)
+
+pub html-attribute_into-returns : needs.html-attribute_into-returns-goal
+html-attribute_into-returns k = grind (append_assoc, append-nil)
+
+pub html-is_one_of-returns-then-eq_ignore_ascii_case : needs.html-is_one_of-returns-then-eq_ignore_ascii_case-goal
+html-is_one_of-returns-then-eq_ignore_ascii_case k =
+    let same = same_is k.args.name.now k.as_bytes.result.now k.eq_ignore_ascii_case.result k.eq_ignore_ascii_case.ensures.value in
+    grind (same)
+
+pub html-is_one_of-loop-other-preserved : needs.html-is_one_of-loop-other-preserved-goal
+html-is_one_of-loop-other-preserved k =
+    let same = same_is k.args.name.now k.as_bytes.result.now k.eq_ignore_ascii_case.result k.eq_ignore_ascii_case.ensures.value in
+    grind (same)

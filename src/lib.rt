@@ -10,6 +10,7 @@
 
 #![dialect(Rust)]
 #![never_panics]
+#![total]
 
 mod html;
 

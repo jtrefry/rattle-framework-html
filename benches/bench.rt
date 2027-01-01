@@ -1,0 +1,57 @@
+// SPDX-License-Identifier: MIT
+
+//! How long the main functions take. `maraca bench` builds and runs this
+//! program, and reads the lines that it prints:
+//! `BENCH <function> <nanoseconds for one call> <MB per second>`.
+
+#![dialect(Rust)]
+
+use std::hint::black_box;
+use std::time::Instant;
+
+use html::{escape_text, Html};
+
+const ROUNDS: u32 = 7;
+
+/// The fastest of some rounds, since everything else on the computer can only
+/// make a round slower.
+fn measure(name: &str, calls: u32, bytes: usize, work: impl Fn()) {
+    let mut best = f64::MAX;
+    for _ in 0..ROUNDS {
+        let start = Instant::now();
+        for _ in 0..calls {
+            work();
+        }
+        let each = start.elapsed().as_nanos() as f64 / calls as f64;
+        if each < best {
+            best = each;
+        }
+    }
+    println!("BENCH {name} {best:.1} {:.1}", bytes as f64 * 1000.0 / best);
+}
+
+fn main() {
+    let plain = "The quick brown fox jumps over the lazy dog. ".repeat(100);
+    let marked = "<b>Fish & chips</b> \"to go\" ".repeat(160);
+    measure("escape_text", 20_000, plain.len(), || {
+        black_box(escape_text(black_box(&plain)));
+    });
+    measure("text", 20_000, marked.len(), || {
+        let mut page = Html::with_capacity(marked.len() * 2);
+        page.text(black_box(&marked));
+        black_box(page.len());
+    });
+
+    let row = "<li class=\"task\"><a href=\"https://example.com/tasks/1\">Ship it</a></li>".len();
+    measure("element", 2_000, row * 100, || {
+        let mut page = Html::with_capacity(16_384);
+        page.element("ul", &[], |list| {
+            for _ in 0..100 {
+                list.element("li", &[("class", "task")], |item| {
+                    item.element_text("a", &[("href", black_box("https://example.com/tasks/1"))], black_box("Ship it"));
+                });
+            }
+        });
+        black_box(page.len());
+    });
+}
