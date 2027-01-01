@@ -1,0 +1,67 @@
+-- SPDX-License-Identifier: MIT
+
+-- Comparing names without regard to capitals.
+from Prim.Native.Nat use suc, zero, ℕ, ◌<◌
+from Rattle.core.specs.Text.Char use to_ascii_lowercase
+from Rattle.core.specs.Text.Str use SameButCase
+from Rattle.html.specs use same_name
+from native.Bool use eqb
+from native.List use get_elem?, length
+from std.Bool use Bool, false, true, ◌&&◌
+from std.List use List, [], ◌∷◌
+from std.Logic use ◌↔◌
+from std.Option use some
+from std.Path use refl, ◌≡◌
+
+both : (a b : Bool) → (a && b) ≡ true → (a ≡ true) × (b ≡ true)
+both true true _ = (refl, refl)
+both true false e = absurd (cc only e)
+both false _ e = absurd (cc only e)
+
+-- The first letters are the same, and so are the others.
+at_each : (a b : ℕ) (one other : List ℕ)
+    → to_ascii_lowercase a ≡ to_ascii_lowercase b → SameButCase one other
+    → (i x y : ℕ) → i < length (a ∷ one)
+    → get_elem? (a ∷ one) i ≡ some x → get_elem? (b ∷ other) i ≡ some y
+    → to_ascii_lowercase x ≡ to_ascii_lowercase y
+at_each a b _ _ first _ zero x y _ at_one at_other =
+    let one_is : a ≡ x = cc only at_one in
+    let other_is : b ≡ y = cc only at_other in
+    cc only (first, one_is, other_is)
+at_each _ _ _ _ _ later (suc i) x y inside at_one at_other = later.1 i x y (omega only inside) at_one at_other
+
+-- The library says the same in terms of each position.
+same_gives : (one other : List ℕ) → same_name one other ≡ true → SameButCase one other
+same_gives [] [] _ = (refl, λ _ _ _ inside. absurd omega)
+same_gives [] (_ ∷ _) e = absurd (cc only e)
+same_gives (_ ∷ _) [] e = absurd (cc only e)
+same_gives (a ∷ one) (b ∷ other) e =
+    let each = both (eqb (to_ascii_lowercase a) (to_ascii_lowercase b)) (same_name one other) e in
+    let later = same_gives one other each.1 in
+    let first : to_ascii_lowercase a ≡ to_ascii_lowercase b = grind only each.0 in
+    (grind only later.0, at_each a b one other first later)
+
+gives_same : (one other : List ℕ) → SameButCase one other → same_name one other ≡ true
+gives_same [] [] _ = refl
+gives_same [] (_ ∷ _) same = absurd (grind only same.0)
+gives_same (_ ∷ _) [] same = absurd (grind only same.0)
+gives_same (a ∷ one) (b ∷ other) same =
+    let first : to_ascii_lowercase a ≡ to_ascii_lowercase b = same.1 0 a b omega refl refl in
+    let later = gives_same one other (grind only same.0,
+      λ i x y inside. same.1 (suc i) x y (omega only inside)) in
+    grind only (first, later)
+
+false_not_true : false ≡ true → ⊥
+false_not_true e = cc only e
+
+not_true : (answer : Bool) → (answer ≡ true → ⊥) → answer ≡ false
+not_true true wrong = absurd (wrong refl)
+not_true false _ = refl
+
+pub same_iff : (one other : List ℕ) → same_name one other ≡ true ↔ SameButCase one other
+same_iff one other = (same_gives one other, gives_same one other)
+
+-- Either answer of the library's comparison is the answer here.
+pub same_is : (one other : List ℕ) (answer : Bool) → answer ≡ true ↔ SameButCase one other → same_name one other ≡ answer
+same_is one other true says = gives_same one other (says.0 refl)
+same_is one other false says = not_true (same_name one other) λ e. false_not_true (says.1 (same_gives one other e))

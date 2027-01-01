@@ -4,10 +4,11 @@ from RattleGenerated.Prelude use ThisTarget
 mod invariants ⦃this_target : ThisTarget⦄ where
 from Prim.Native.Nat use ◌+◌, ◌≤◌
 from Rattle.core.specs.Text.Str use IsBoundary, between
-from Rattle.html.crate.given use html-escape_into-given
-from Rattle.html.specs use escaped
+from Rattle.html.crate.given use
+    html-escape_into-given, html-impl-Html-open-given, html-is_one_of-given, html-is_safe_url-given
+from Rattle.html.specs use attributes, escaped, is_one_of, is_safe_after
 from native.List use drop, length, take
-from std.List use ◌++◌
+from std.List use [], ◌++◌, ◌∷◌
 from std.Path use ◌≡◌
 
 -- What was added so far and the plain text that is not copied yet are the
@@ -20,4 +21,25 @@ html-escape_into = record {
       (now.index-iterator.source ≡ drop at text) × at ≤ length text
       × now.copied ≤ at × IsBoundary text now.copied
       × (now.out.old ++ between text now.copied at ≡ now.args.out.old ++ escaped (take at text));
+}
+
+-- What was added so far and the attributes that are left make the whole tag,
+-- apart from its last byte.
+abbrev pub html-impl-Html-open {𝓁} : html-impl-Html-open-given {𝓁, _}
+html-impl-Html-open = record {
+  loop-attribute = λ now.
+      now.self.old.out ++ attributes now.attribute-iterator
+      ≡ now.args.self.old.out ++ ([ 60 ] ++ (now.args.name.now ++ attributes now.args.attributes.now));
+}
+
+-- The names that were read are others, so the answer is in those that are left.
+abbrev pub html-is_one_of {𝓁} : html-is_one_of-given {𝓁, _}
+html-is_one_of = record {
+  loop-other = λ now. is_one_of now.args.name.now now.other-iterator ≡ is_one_of now.args.name.now now.args.names.now;
+}
+
+-- Reading on from here gives the same answer as reading from the start.
+abbrev pub html-is_safe_url {𝓁} : html-is_safe_url-given {𝓁, _}
+html-is_safe_url = record {
+  loop-byte = λ now. is_safe_after now.scheme now.byte-iterator ≡ is_safe_after [] now.args.value.now;
 }

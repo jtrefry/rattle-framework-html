@@ -1,9 +1,17 @@
 -- SPDX-License-Identifier: MIT
 
-from Prim.Native.Nat use ℕ
-from native.Bool use eqb
-from std.Bool use cond
+from Prim.Native.Nat use ℕ, ◌<◌
+from Rattle.core.specs.Numbers.Decimal use of_integer
+from Rattle.core.specs.Text.Char use to_ascii_lowercase
+from RattleGenerated.Prelude use ℤ
+from RattleOwnership.References use RefValue
+from native.Bool use eqb, leb, ltb
+from native.List use length, take
+from std.Bool use Bool, cond, false, not, true, ◌&&◌, ◌||◌
 from std.List use List, [], ◌++◌, ◌∷◌
+from text.TextBytes use bytes
+
+-- ---- Text
 
 -- What is written for one byte. The five that mean something in HTML become
 -- `&amp;`, `&lt;`, `&gt;`, `&quot;` and `&#39;`, and every other byte stays.
@@ -19,3 +27,95 @@ written byte =
 abbrev pub escaped : List ℕ → List ℕ
 escaped [] = []
 escaped (byte ∷ rest) = written byte ++ escaped rest
+
+-- A whole number, such as `-12`.
+abbrev pub decimal : ℤ → List ℕ
+decimal = of_integer
+
+-- The first line of a page.
+abbrev pub doctype : List ℕ
+doctype = bytes "<!DOCTYPE html>"
+
+-- ---- Names
+
+-- The same letters, in capitals or not.
+abbrev pub same_name : List ℕ → List ℕ → Bool
+same_name [] [] = true
+same_name [] (_ ∷ _) = false
+same_name (_ ∷ _) [] = false
+same_name (a ∷ one) (b ∷ other) = eqb (to_ascii_lowercase a) (to_ascii_lowercase b) && same_name one other
+
+abbrev pub is_one_of : List ℕ → List (RefValue (List ℕ)) → Bool
+is_one_of _ [] = false
+is_one_of name (other ∷ rest) = same_name name other.now || is_one_of name rest
+
+abbrev pub names : List (List ℕ) → List (RefValue (List ℕ))
+names [] = []
+names (name ∷ rest) = record { now = name } ∷ names rest
+
+-- Elements that have no content, and so no closing tag.
+abbrev pub is_void : List ℕ → Bool
+is_void name = is_one_of name (names
+    [ bytes "area", bytes "base", bytes "br", bytes "col", bytes "embed", bytes "hr", bytes "img",
+      bytes "input", bytes "link", bytes "meta", bytes "source", bytes "track", bytes "wbr" ])
+
+-- `onclick` and everything else that starts with `on`, and `srcdoc`.
+abbrev pub runs_its_value : List ℕ → Bool
+runs_its_value name =
+    (ltb 2 (length name) && is_one_of (take 2 name) (names [ bytes "on" ])) || is_one_of name (names [ bytes "srcdoc" ])
+
+abbrev pub is_url_attribute : List ℕ → Bool
+is_url_attribute name = is_one_of name (names
+    [ bytes "href", bytes "xlink:href", bytes "src", bytes "action", bytes "formaction", bytes "poster",
+      bytes "cite", bytes "data", bytes "srcset" ])
+
+-- ---- URLs
+
+abbrev pub is_safe_scheme : List ℕ → Bool
+is_safe_scheme scheme = is_one_of scheme (names [ bytes "http", bytes "https", bytes "mailto" ])
+
+-- Browsers ignore tabs and newlines in a scheme, and spaces and control bytes
+-- before it.
+abbrev pub is_ignored : (scheme : List ℕ) (byte : ℕ) → Bool
+is_ignored [] byte = leb byte 32
+is_ignored (_ ∷ _) byte = eqb byte 9 || (eqb byte 10 || eqb byte 13)
+
+-- A `/`, `?` or `#` before the first `:` means that the URL has no scheme, so
+-- it stays on this site. `scheme` is what was read so far.
+abbrev pub is_safe_after : (scheme url : List ℕ) → Bool
+is_safe_after _ [] = true
+is_safe_after scheme (byte ∷ rest) =
+    cond (is_ignored scheme byte) (is_safe_after scheme rest)
+      (cond (eqb byte 47 || (eqb byte 63 || eqb byte 35)) true
+        (cond (eqb byte 58) (is_safe_scheme scheme)
+          (is_safe_after (scheme ++ [ byte ]) rest)))
+
+abbrev pub is_safe_url : List ℕ → Bool
+is_safe_url = is_safe_after []
+
+-- ---- Elements
+
+-- One attribute, such as ` class="task"`.
+abbrev pub attribute : (name value : List ℕ) → List ℕ
+attribute name value =
+    cond (runs_its_value name) []
+      ([ 32 ] ++ name ++ bytes "=\""
+        ++ cond (is_url_attribute name && not (is_safe_url value)) (bytes "about:invalid") (escaped value)
+        ++ [ 34 ])
+
+abbrev pub attributes : List (RefValue (List ℕ) × RefValue (List ℕ)) → List ℕ
+attributes [] = []
+attributes (one ∷ rest) = attribute one.0.now one.1.now ++ attributes rest
+
+-- `<name attributes>`
+abbrev pub opening : (name : List ℕ) → List (RefValue (List ℕ) × RefValue (List ℕ)) → List ℕ
+opening name all = [ 60 ] ++ name ++ attributes all ++ [ 62 ]
+
+-- `</name>`
+abbrev pub closing : (name : List ℕ) → List ℕ
+closing name = bytes "</" ++ name ++ [ 62 ]
+
+-- A void element has no text inside and no closing tag.
+abbrev pub element_text : (name : List ℕ) → List (RefValue (List ℕ) × RefValue (List ℕ)) → (text : List ℕ) → List ℕ
+element_text name all text =
+    opening name all ++ cond (is_void name) [] (escaped text ++ closing name)

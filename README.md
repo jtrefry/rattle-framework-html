@@ -136,7 +136,7 @@ local_path_override(
 ## Before you use it in production
 
 - **Rattle is a research preview.** Anthropic says that it has not been security audited and should not be used in production. The same is true of this library.
-- **Know what the proof covers.** The compiler proves that this library is memory safe and can never panic. It also proves that escaping works: what `text`, `escape_text` and `escape_attribute` write is your text with `&`, `<`, `>` and both kinds of quotes replaced, and nothing else changed. For everything else, we use tests to check that the library does the right thing. [Rattle's threat model](https://github.com/anthropics/rattle/blob/main/rattle/docs/THREAT_MODEL.md) explains what the proofs assume.
+- **Know what the proof covers.** The compiler proves that this library is memory safe and can never panic. It also proves that every function returns, and what each one writes, byte for byte. Text and attribute values are your text with `&`, `<`, `>` and both kinds of quotes replaced, and nothing else changed. Every element gets its closing tag, unless it is one that has none, such as `<br>`. Attributes such as `onclick` are left out, and a link with any scheme other than `http`, `https` or `mailto` becomes `about:invalid`. You can read these rules in [specs/Lib.antt](specs/Lib.antt). The proof does not know browsers: that these rules are the right ones for a browser is our own claim, and our tests try the tricks that we know. [Rattle's threat model](https://github.com/anthropics/rattle/blob/main/rattle/docs/THREAT_MODEL.md) explains what the proofs assume.
 - **Running out of memory** still stops the program.
 
 ## More
